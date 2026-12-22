@@ -1,5 +1,17 @@
 # starlight-compass
 
+## 0.3.0
+
+### Minor Changes
+
+- [#11](https://github.com/trueberryless/starlight-compass/pull/11) [`a44db47`](https://github.com/trueberryless/starlight-compass/commit/a44db4786b82ab960f7513be538fc39d03010894) Thanks [@trueberryless-bot](https://github.com/trueberryless-bot)! - Adds the `openaiDecisions()` provider, which answers questions with the [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) and GPT-6 Luna, or any other server implementing the API, like LocalAI. It works with the `ask` option too.
+  
+  ```js
+  import starlightCompass, { openaiDecisions } from "starlight-compass";
+  
+  starlightCompass({ provider: openaiDecisions() });
+  ```
+
 ## 0.2.0
 
 ### Minor Changes
