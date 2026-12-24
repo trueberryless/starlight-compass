@@ -118,7 +118,7 @@ describe("createFeedbackHandler", () => {
       pathname: "/guides/deploy/",
     });
     expect(ask.mock.calls[0]?.[0].state).toEqual({ feedback: "Teh docs have a typo." });
-    expect(Object.keys((ask.mock.calls[0]?.[0].questions["category"] as { options: object }).options)).toEqual([
+    expect(Object.keys((ask.mock.calls[0]![0].questions["category"] as { options: object }).options)).toEqual([
       "bug",
       "confusing-content",
       "missing-information",
