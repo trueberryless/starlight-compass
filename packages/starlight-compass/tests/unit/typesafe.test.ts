@@ -5,9 +5,21 @@ import { askTypesafe, typesafe } from "../../providers/typesafe";
 
 const request: CompassRequest = {
   questions: {
-    level: { instructions: "How advanced is this?", levels: ["Beginner", "Expert"], type: "score" },
-    topic: { instructions: "Which topic?", options: { cli: null, config: "Configuration" }, type: "choice" },
-    urgent: { criteria: { false: "Calm", true: "Urgent" }, instructions: "Is this urgent?", type: "boolean" },
+    level: {
+      instructions: "How advanced is this?",
+      levels: ["Beginner", "Expert"],
+      type: "score",
+    },
+    topic: {
+      instructions: "Which topic?",
+      options: { cli: null, config: "Configuration" },
+      type: "choice",
+    },
+    urgent: {
+      criteria: { false: "Calm", true: "Urgent" },
+      instructions: "Is this urgent?",
+      type: "boolean",
+    },
   },
   state: "Help!",
 };
@@ -21,7 +33,12 @@ const typesafeResponse = {
       score: 0.05,
       type: "score",
     },
-    topic: { choice: "cli", confidence: 0.8, probabilities: { cli: 0.9, config: 0.1 }, type: "choice" },
+    topic: {
+      choice: "cli",
+      confidence: 0.8,
+      probabilities: { cli: 0.9, config: 0.1 },
+      type: "choice",
+    },
     urgent: { noul: 0.97, type: "noul" },
   },
   model: "jev-1.13.0",
@@ -30,21 +47,29 @@ const typesafeResponse = {
 
 describe("typesafe", () => {
   test("creates a client with the API key from the environment", () => {
-    expect(typesafe().createClient({ env: { TYPESAFE_API_KEY: "sk-test" } })?.id).toBe("typesafe/jev-latest");
-    expect(typesafe({ model: "jev-1.13.0" }).createClient({ env: { TYPESAFE_API_KEY: "sk-test" } })?.id).toBe(
-      "typesafe/jev-1.13.0"
-    );
+    expect(
+      typesafe().createClient({ env: { TYPESAFE_API_KEY: "sk-test" } })?.id
+    ).toBe("typesafe/jev-latest");
+    expect(
+      typesafe({ model: "jev-1.13.0" }).createClient({
+        env: { TYPESAFE_API_KEY: "sk-test" },
+      })?.id
+    ).toBe("typesafe/jev-1.13.0");
   });
 
   test("prefers the `apiKey` option over the environment", async () => {
     const fetch = vi.fn(async () => Response.json(typesafeResponse));
-    const client = typesafe({ apiKey: "sk-option", fetch }).createClient({ env: { TYPESAFE_API_KEY: "sk-env" } });
+    const client = typesafe({ apiKey: "sk-option", fetch }).createClient({
+      env: { TYPESAFE_API_KEY: "sk-env" },
+    });
 
     await client?.ask(request);
 
     expect(fetch).toHaveBeenCalledWith(
       expect.any(String),
-      expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer sk-option" }) })
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: "Bearer sk-option" }),
+      })
     );
   });
 
@@ -59,23 +84,51 @@ describe("askTypesafe", () => {
   });
 
   test("maps questions and answers to and from the TypeSafe API", async () => {
-    const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json(typesafeResponse));
+    const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+      Response.json(typesafeResponse)
+    );
 
-    const response = await askTypesafe(request, { apiKey: "sk-test", fetch, model: "jev-latest" });
+    const response = await askTypesafe(request, {
+      apiKey: "sk-test",
+      fetch,
+      model: "jev-latest",
+    });
 
     expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
       model: "jev-latest",
       questions: {
-        level: { criteria: ["Beginner", "Expert"], instructions: "How advanced is this?", type: "score" },
-        topic: { criteria: { cli: null, config: "Configuration" }, instructions: "Which topic?", type: "choice" },
-        urgent: { criteria: { false: "Calm", true: "Urgent" }, instructions: "Is this urgent?", type: "noul" },
+        level: {
+          criteria: ["Beginner", "Expert"],
+          instructions: "How advanced is this?",
+          type: "score",
+        },
+        topic: {
+          criteria: { cli: null, config: "Configuration" },
+          instructions: "Which topic?",
+          type: "choice",
+        },
+        urgent: {
+          criteria: { false: "Calm", true: "Urgent" },
+          instructions: "Is this urgent?",
+          type: "noul",
+        },
       },
       state: "Help!",
     });
     expect(response).toEqual({
       answers: {
-        level: { confidence: 0.9, probabilities: [0.95, 0.05], score: 0.05, type: "score" },
-        topic: { choice: "cli", confidence: 0.8, probabilities: { cli: 0.9, config: 0.1 }, type: "choice" },
+        level: {
+          confidence: 0.9,
+          probabilities: [0.95, 0.05],
+          score: 0.05,
+          type: "score",
+        },
+        topic: {
+          choice: "cli",
+          confidence: 0.8,
+          probabilities: { cli: 0.9, config: 0.1 },
+          type: "choice",
+        },
         urgent: { probability: 0.97, type: "boolean" },
       },
       model: "jev-1.13.0",
@@ -89,7 +142,11 @@ describe("askTypesafe", () => {
       .mockResolvedValueOnce(new Response(null, { status: 429 }))
       .mockResolvedValueOnce(Response.json(typesafeResponse));
 
-    const response = askTypesafe(request, { apiKey: "sk-test", fetch, model: "jev-latest" });
+    const response = askTypesafe(request, {
+      apiKey: "sk-test",
+      fetch,
+      model: "jev-latest",
+    });
     await vi.runAllTimersAsync();
 
     await expect(response).resolves.toMatchObject({ model: "jev-1.13.0" });
@@ -97,10 +154,12 @@ describe("askTypesafe", () => {
   });
 
   test("throws a helpful error for an invalid API key", async () => {
-    const fetch = vi.fn(async () => new Response("Unauthorized", { status: 401 }));
-
-    await expect(askTypesafe(request, { apiKey: "sk-test", fetch, model: "jev-latest" })).rejects.toThrow(
-      "TypeSafe rejected the API key."
+    const fetch = vi.fn(
+      async () => new Response("Unauthorized", { status: 401 })
     );
+
+    await expect(
+      askTypesafe(request, { apiKey: "sk-test", fetch, model: "jev-latest" })
+    ).rejects.toThrow("TypeSafe rejected the API key.");
   });
 });

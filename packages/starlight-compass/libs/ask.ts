@@ -129,4 +129,5 @@ export interface AskPage {
 }
 
 export type AskResponse =
-  { pages: AskPage[]; status: "answered" } | { status: "unanswered" };
+  | { pages: AskPage[]; status: "answered" }
+  | { status: "unanswered" };
