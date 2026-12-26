@@ -1,5 +1,11 @@
 # starlight-compass
 
+## 0.3.1
+
+### Patch Changes
+
+- [#14](https://github.com/trueberryless/starlight-compass/pull/14) [`c939331`](https://github.com/trueberryless/starlight-compass/commit/c939331a1d5ae4850f9e8383883493d9beb4faff) Thanks [@trueberryless](https://github.com/trueberryless)! - Refactors how the documentation audit collects its results.
+
 ## 0.3.0
 
 ### Minor Changes
