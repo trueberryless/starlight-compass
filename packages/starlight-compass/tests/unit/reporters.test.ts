@@ -1,5 +1,4 @@
 import { stripVTControlCharacters } from "node:util";
-
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { getAuditReport } from "../../libs/report";
@@ -48,9 +47,8 @@ describe("cliReporter", () => {
 
     await cliReporter.report(report, { env: {}, logger: {} as never });
 
-    expect(
-      stripVTControlCharacters(error.mock.calls.flat().join("\n"))
-    ).toMatchInlineSnapshot(`
+    expect(stripVTControlCharacters(error.mock.calls.flat().join("\n")))
+      .toMatchInlineSnapshot(`
       "
         ╭─ src/content/docs/guides/deploy.md
         ·

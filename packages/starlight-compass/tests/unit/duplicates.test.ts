@@ -25,15 +25,29 @@ const pages = [deploy, hosting, config];
 
 describe("getSimilarPages", () => {
   test("ranks pages by similarity and ignores unrelated pages", () => {
-    const similar = getSimilarPages(deploy, pages, { maxResults: 5, minSimilarity: 0.25 });
+    const similar = getSimilarPages(deploy, pages, {
+      maxResults: 5,
+      minSimilarity: 0.25,
+    });
 
-    expect(similar.map(({ page }) => page.pathname)).toEqual(["/guides/hosting/"]);
+    expect(similar.map(({ page }) => page.pathname)).toEqual([
+      "/guides/hosting/",
+    ]);
   });
 
   test("ignores pages in other locales", () => {
-    const german = { ...hosting, locale: "de", pathname: "/de/guides/hosting/" };
+    const german = {
+      ...hosting,
+      locale: "de",
+      pathname: "/de/guides/hosting/",
+    };
 
-    expect(getSimilarPages(deploy, [deploy, german], { maxResults: 5, minSimilarity: 0.1 })).toEqual([]);
+    expect(
+      getSimilarPages(deploy, [deploy, german], {
+        maxResults: 5,
+        minSimilarity: 0.1,
+      })
+    ).toEqual([]);
   });
 });
 
@@ -45,7 +59,9 @@ describe("duplicates", () => {
     const questions = rule.getQuestions(deploy, getTestContext(pages));
 
     expect(Object.keys(questions ?? {})).toEqual([key]);
-    expect(questions?.[key]?.instructions).toContain("Title: Hosting on Netlify");
+    expect(questions?.[key]?.instructions).toContain(
+      "Title: Hosting on Netlify"
+    );
   });
 
   test("skips pages without similar pages", () => {
@@ -53,13 +69,22 @@ describe("duplicates", () => {
   });
 
   test("skips pages that already link to each other", () => {
-    const linked = { ...deploy, body: `${deploy.body} See [hosting](/guides/hosting/).` };
+    const linked = {
+      ...deploy,
+      body: `${deploy.body} See [hosting](/guides/hosting/).`,
+    };
 
-    expect(rule.getQuestions(linked, getTestContext([linked, hosting, config]))).toBeUndefined();
+    expect(
+      rule.getQuestions(linked, getTestContext([linked, hosting, config]))
+    ).toBeUndefined();
   });
 
   test("reports confident duplicates", () => {
-    const { findings } = rule.getResult(deploy, { [key]: { probability: 0.9, type: "boolean" } }, getTestContext(pages));
+    const { findings } = rule.getResult(
+      deploy,
+      { [key]: { probability: 0.9, type: "boolean" } },
+      getTestContext(pages)
+    );
 
     expect(findings).toEqual([
       {
@@ -71,7 +96,11 @@ describe("duplicates", () => {
   });
 
   test("ignores unlikely duplicates", () => {
-    const { findings } = rule.getResult(deploy, { [key]: { probability: 0.4, type: "boolean" } }, getTestContext(pages));
+    const { findings } = rule.getResult(
+      deploy,
+      { [key]: { probability: 0.4, type: "boolean" } },
+      getTestContext(pages)
+    );
 
     expect(findings).toEqual([]);
   });

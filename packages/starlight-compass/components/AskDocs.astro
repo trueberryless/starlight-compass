@@ -161,7 +161,8 @@ const labels = {
         if (!response.ok) throw new Error(`Status ${response.status}`);
 
         const result = (await response.json()) as
-          { pages: AskPage[]; status: "answered" } | { status: "unanswered" };
+          | { pages: AskPage[]; status: "answered" }
+          | { status: "unanswered" };
 
         if (result.status === "unanswered")
           return this.render(labels["unanswered"] ?? "");
