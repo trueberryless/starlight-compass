@@ -1,6 +1,10 @@
 import { describe, expect, test } from "vitest";
 
-import { getConfigModule, getProviderModule, vitePluginAsk } from "../../libs/ask-route";
+import {
+  getConfigModule,
+  getProviderModule,
+  vitePluginAsk,
+} from "../../libs/ask-route";
 import { validateConfig } from "../../libs/config";
 import { openaiCompatible } from "../../providers/openai-compatible";
 import { typesafe } from "../../providers/typesafe";
@@ -8,7 +12,9 @@ import { typesafe } from "../../providers/typesafe";
 describe("ask option", () => {
   test("is disabled by default", () => {
     expect(validateConfig({ provider: typesafe() }).ask).toBeUndefined();
-    expect(validateConfig({ ask: false, provider: typesafe() }).ask).toBeUndefined();
+    expect(
+      validateConfig({ ask: false, provider: typesafe() }).ask
+    ).toBeUndefined();
   });
 
   test("applies defaults when enabled", () => {
@@ -18,11 +24,18 @@ describe("ask option", () => {
       rateLimit: 20,
       route: "/api/ask",
     });
-    expect(validateConfig({ ask: { rateLimit: 0, route: "/ask" }, provider: typesafe() }).ask).toMatchObject({ rateLimit: 0, route: "/ask" });
+    expect(
+      validateConfig({
+        ask: { rateLimit: 0, route: "/ask" },
+        provider: typesafe(),
+      }).ask
+    ).toMatchObject({ rateLimit: 0, route: "/ask" });
   });
 
   test("rejects an invalid route", () => {
-    expect(() => validateConfig({ ask: { route: "ask" }, provider: typesafe() })).toThrow("Invalid starlight-compass configuration");
+    expect(() =>
+      validateConfig({ ask: { route: "ask" }, provider: typesafe() })
+    ).toThrow("Invalid starlight-compass configuration");
   });
 });
 
@@ -39,23 +52,38 @@ describe("virtual modules", () => {
     const code = getProviderModule(typesafe({ model: "jev-1.13.0" }));
 
     expect(code).toContain("providers/typesafe.ts");
-    expect(code).toContain('export const provider = typesafe({"model":"jev-1.13.0"});');
-    expect(getProviderModule(openaiCompatible({ baseUrl: "http://localhost:11434/v1" }))).toContain(
-      'openaiCompatible({"baseUrl":"http://localhost:11434/v1"})'
+    expect(code).toContain(
+      'export const provider = typesafe({"model":"jev-1.13.0"});'
     );
+    expect(
+      getProviderModule(
+        openaiCompatible({ baseUrl: "http://localhost:11434/v1" })
+      )
+    ).toContain('openaiCompatible({"baseUrl":"http://localhost:11434/v1"})');
   });
 
   test("throws for providers that cannot be serialized", () => {
-    expect(() => getProviderModule({ createClient: () => undefined, name: "custom", setupHint: "" })).toThrow(
-      "cannot be used with the `ask` option"
-    );
+    expect(() =>
+      getProviderModule({
+        createClient: () => undefined,
+        name: "custom",
+        setupHint: "",
+      })
+    ).toThrow("cannot be used with the `ask` option");
   });
 
   test("resolves and loads the modules", () => {
-    const plugin = vitePluginAsk(validateConfig({ ask: true, provider: typesafe() }).ask!, typesafe());
+    const plugin = vitePluginAsk(
+      validateConfig({ ask: true, provider: typesafe() }).ask!,
+      typesafe()
+    );
 
-    expect(plugin.resolveId("virtual:starlight-compass/ask-config")).toBe("\0virtual:starlight-compass/ask-config");
+    expect(plugin.resolveId("virtual:starlight-compass/ask-config")).toBe(
+      "\0virtual:starlight-compass/ask-config"
+    );
     expect(plugin.resolveId("other")).toBeUndefined();
-    expect(plugin.load("\0virtual:starlight-compass/ask-provider")).toContain("typesafe");
+    expect(plugin.load("\0virtual:starlight-compass/ask-provider")).toContain(
+      "typesafe"
+    );
   });
 });

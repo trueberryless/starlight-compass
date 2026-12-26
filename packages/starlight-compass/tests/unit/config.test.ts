@@ -15,15 +15,21 @@ describe("validateConfig", () => {
   });
 
   test("throws without a provider", () => {
-    expect(() => validateConfig(undefined)).toThrow("Expected a provider, e.g. `typesafe()`, `openaiDecisions()` or `openaiCompatible()`.");
+    expect(() => validateConfig(undefined)).toThrow(
+      "Expected a provider, e.g. `typesafe()`, `openaiDecisions()` or `openaiCompatible()`."
+    );
     expect(() => validateConfig({})).toThrow("Expected a provider");
   });
 
   test("throws on an invalid provider", () => {
-    expect(() => validateConfig({ provider: "typesafe" })).toThrow("Expected a provider");
+    expect(() => validateConfig({ provider: "typesafe" })).toThrow(
+      "Expected a provider"
+    );
   });
 
   test("throws on duplicate rule names", () => {
-    expect(() => validateConfig({ provider: typesafe(), rules: [diataxis(), diataxis()] })).toThrow("Every rule must have a unique name.");
+    expect(() =>
+      validateConfig({ provider: typesafe(), rules: [diataxis(), diataxis()] })
+    ).toThrow("Every rule must have a unique name.");
   });
 });

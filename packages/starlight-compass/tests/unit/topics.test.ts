@@ -13,7 +13,10 @@ const rule = topics({
 
 describe("topics", () => {
   test("asks about the topic of pages in a topic", () => {
-    const questions = rule.getQuestions(getTestPage({ pathname: "/guides/deploy/" }), getTestContext());
+    const questions = rule.getQuestions(
+      getTestPage({ pathname: "/guides/deploy/" }),
+      getTestContext()
+    );
 
     expect(questions?.["topic"]).toMatchObject({
       options: { Guides: "Learning to use it", Reference: "Every option" },
@@ -22,11 +25,18 @@ describe("topics", () => {
   });
 
   test("skips pages outside of every topic", () => {
-    expect(rule.getQuestions(getTestPage({ pathname: "/about/" }), getTestContext())).toBeUndefined();
+    expect(
+      rule.getQuestions(getTestPage({ pathname: "/about/" }), getTestContext())
+    ).toBeUndefined();
   });
 
   test("matches topic links below a base or a locale", () => {
-    expect(rule.getQuestions(getTestPage({ pathname: "/docs/de/guides/x/" }), getTestContext())).toBeDefined();
+    expect(
+      rule.getQuestions(
+        getTestPage({ pathname: "/docs/de/guides/x/" }),
+        getTestContext()
+      )
+    ).toBeDefined();
   });
 
   test("prefers the most specific topic link", () => {
@@ -38,7 +48,11 @@ describe("topics", () => {
     });
     const page = getTestPage({ pathname: "/guides/advanced/x/" });
 
-    const { findings } = nested.getResult(page, getAnswers("Advanced", 0.9), getTestContext());
+    const { findings } = nested.getResult(
+      page,
+      getAnswers("Advanced", 0.9),
+      getTestContext()
+    );
 
     expect(findings).toEqual([]);
   });
@@ -70,10 +84,22 @@ describe("topics", () => {
   });
 
   test("throws with fewer than two topics", () => {
-    expect(() => topics({ topics: [{ description: "A", label: "A", link: "/a/" }] })).toThrow("at least two topics");
+    expect(() =>
+      topics({ topics: [{ description: "A", label: "A", link: "/a/" }] })
+    ).toThrow("at least two topics");
   });
 });
 
-function getAnswers(choice: string, confidence: number): Record<string, CompassAnswer> {
-  return { topic: { choice, confidence, probabilities: { [choice]: confidence }, type: "choice" } };
+function getAnswers(
+  choice: string,
+  confidence: number
+): Record<string, CompassAnswer> {
+  return {
+    topic: {
+      choice,
+      confidence,
+      probabilities: { [choice]: confidence },
+      type: "choice",
+    },
+  };
 }
