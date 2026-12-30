@@ -120,6 +120,21 @@ describe("createAskHandler", () => {
     expect(ask).not.toHaveBeenCalled();
   });
 
+  test("rejects an oversized body without reading it", async () => {
+    const { provider } = getProvider({});
+    const request = new Request("https://example.com/api", {
+      body: "{}",
+      headers: { "content-length": "1000000" },
+      method: "POST",
+    });
+    const text = vi.spyOn(request, "text");
+
+    const response = await createAskHandler({ env: {}, provider })(request);
+
+    expect(response.status).toBe(400);
+    expect(text).not.toHaveBeenCalled();
+  });
+
   test("is unavailable without a configured provider", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const provider: CompassProvider = {
