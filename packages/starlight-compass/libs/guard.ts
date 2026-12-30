@@ -11,6 +11,7 @@ const UNKNOWN_ADDRESS = "unknown";
 export function createRequestGuard(options: RequestGuardOptions) {
   const { now = Date.now, rateLimit } = options;
   const requests = new Map<string, number[]>();
+  let hasWarned = false;
 
   return function guard(
     request: Request,
@@ -24,6 +25,13 @@ export function createRequestGuard(options: RequestGuardOptions) {
     }
 
     if (rateLimit === 0) return undefined;
+
+    if (address === undefined && !hasWarned) {
+      hasWarned = true;
+      console.warn(
+        "[starlight-compass] The host does not provide client addresses, so all visitors share one rate limit and a single visitor can block everyone else. Add rate limiting at your host."
+      );
+    }
 
     const time = now();
     const key = address ?? UNKNOWN_ADDRESS;

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { createRequestGuard } from "../../libs/guard";
 
@@ -49,6 +49,22 @@ describe("createRequestGuard", () => {
     time = 61_000;
 
     expect(guard(getRequest(), "a")).toBeUndefined();
+  });
+
+  test("warns once when the client address is unknown", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const guard = createRequestGuard({ rateLimit: 5 });
+
+    guard(getRequest(), "a");
+
+    expect(warn).not.toHaveBeenCalled();
+
+    guard(getRequest());
+    guard(getRequest());
+
+    expect(warn).toHaveBeenCalledOnce();
+
+    warn.mockRestore();
   });
 
   test("does not limit requests with a limit of zero", () => {
