@@ -1,6 +1,8 @@
 import type { CompassClient, CompassProvider } from "./provider";
 
 const MAX_BODY_LENGTH = 20_000;
+// A character takes at most three bytes in UTF-8.
+const MAX_BODY_BYTES = MAX_BODY_LENGTH * 3;
 
 /**
  * Creates a function handling POST requests with a JSON body, e.g. as an Astro endpoint. The `handle` function
@@ -58,6 +60,9 @@ export function isBoundedString(value: unknown, maxLength: number) {
 }
 
 async function readJsonBody(request: Request) {
+  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES)
+    return undefined;
+
   try {
     const text = await request.text();
     if (text.length > MAX_BODY_LENGTH) return undefined;

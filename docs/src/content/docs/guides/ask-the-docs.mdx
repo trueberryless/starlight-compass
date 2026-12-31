@@ -46,6 +46,8 @@ Every question makes one provider request that rates up to `maxCandidates` pages
 
 With the `ask` option, the endpoint rejects requests from other origins and limits every client address to 20 questions per minute. Change this with [`ask.rateLimit`](/reference/configuration/#askratelimit). The limit lives in the memory of the server, so hosts with several instances limit each of them. Add rate limiting at your host for strict guarantees.
 
+Some hosts don't tell the server the address of a visitor. All visitors then share one limit, so a single person can use it up and block everyone else, and Compass logs a warning. In that case, limit the requests per visitor at your host, e.g. with its firewall rules, and raise `ask.rateLimit` or set it to `0`.
+
 To use a custom provider, a serverless function or a page instead of the button, [set it up yourself](/guides/set-up-ask-the-docs-yourself/).
 
 ## Change the labels
