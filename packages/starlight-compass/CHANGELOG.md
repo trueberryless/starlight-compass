@@ -1,5 +1,15 @@
 # starlight-compass
 
+## 0.3.2
+
+### Patch Changes
+
+- [#21](https://github.com/trueberryless/starlight-compass/pull/21) [`6110170`](https://github.com/trueberryless/starlight-compass/commit/6110170c906f2c49e4eb69032b39a9712be8b1aa) Thanks [@trueberryless](https://github.com/trueberryless)! - Fixes the endpoints reading oversized request bodies before rejecting them.
+
+- [#21](https://github.com/trueberryless/starlight-compass/pull/21) [`6110170`](https://github.com/trueberryless/starlight-compass/commit/6110170c906f2c49e4eb69032b39a9712be8b1aa) Thanks [@trueberryless](https://github.com/trueberryless)! - Fixes requests to a stuck provider waiting forever by aborting them after two minutes.
+
+- [#21](https://github.com/trueberryless/starlight-compass/pull/21) [`6110170`](https://github.com/trueberryless/starlight-compass/commit/6110170c906f2c49e4eb69032b39a9712be8b1aa) Thanks [@trueberryless](https://github.com/trueberryless)! - Adds a warning when the host does not provide client addresses, as all visitors then share one rate limit of the `ask` endpoint.
+
 ## 0.3.1
 
 ### Patch Changes
